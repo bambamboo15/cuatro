@@ -1,6 +1,6 @@
 [package]
 name = "cuatro"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "MIT"
 description = "Small but powerful library for processing Windows command-line arguments"

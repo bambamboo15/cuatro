@@ -17,10 +17,10 @@
 //!                 return;
 //!             }
 //!             Arg::Option("yap", x) => {
-//!                 println!("yapping in progress: {}", x);
+//!                 println!("yapping in progress: `{}`", x);
 //!             }
 //!             Arg::Positional(x) => {
-//!                 println!("positional argument: {}", x);
+//!                 println!("positional argument: `{}`", x);
 //!             }
 //!             _ => {
 //!                 eprintln!("unknown argument: `{}`", arg);
@@ -81,8 +81,8 @@ impl std::fmt::Display for ArgOwned {
 /// be opened, and all its contents interpreted as new command line arguments.
 ///
 /// ```
-/// // Imagine the user specified `@too_large_for_margin.res` positionally.
-/// for arg in cuatro::args(std::fs::read("too_large_for_margin.res")) {
+/// // Imagine the user specified `@too_large_for_cmdline.res` positionally.
+/// for arg in cuatro::args(std::fs::read("too_large_for_cmdline.res")) {
 ///     ...
 /// }
 /// ```
@@ -134,11 +134,14 @@ where
 
     fn next(&mut self) -> Option<Self::Item> {
         let mut result = String::new();
-        let mut c = self.iter.find(|&b| b != ' ' && b != '\t')?;
+        let mut c = self.iter.find(|&b| !b.is_ascii_whitespace())?;
 
         loop {
             // Stop when whitespace is met in an unquoted string or when the command line ends.
-            let terminated = !self.quote && (c == ' ' || c == '\t');
+			// We consider any ASCII whitespace as normal whitespace even though the Windows
+			// documentation only mentions space and tab, due to the carriage returns and
+			// newlines present in response files.
+            let terminated = !self.quote && c.is_ascii_whitespace();
 
             // Count the number of backslashes we saw.
             let slash = self.slash;
